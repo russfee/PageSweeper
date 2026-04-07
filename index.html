@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spreadsheet Dashboard Prototype</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230c6b58'/%3E%3Cpath d='M18 18h28v28H18z' fill='%23f5efe4'/%3E%3Cpath d='M26 18v28M38 18v28M18 26h28M18 38h28' stroke='%230c6b58' stroke-width='4'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Source+Sans+3:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body data-default-csv="mccaig-pages-2026-03-15-10-26.csv">
+    <div class="page-shell">
+      <header class="hero hero-compact">
+        <div class="hero-copy">
+          <div class="hero-topline">
+            <div>
+              <p class="eyebrow">Spreadsheet To Dashboard</p>
+              <h1>Content inventory dashboard.</h1>
+            </div>
+            <div class="hero-actions hero-actions-inline">
+              <label class="upload-card">
+                <span>Load another CSV</span>
+                <input id="csv-upload" type="file" accept=".csv,text/csv" />
+              </label>
+              <button id="reload-default" class="ghost-button" type="button">Use bundled sample</button>
+              <div class="dataset-chip">
+                <span class="chip-label">Active dataset</span>
+                <strong id="dataset-name">Loading…</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard">
+        <section class="panel controls-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="section-label">Filters</p>
+              <h2>Slice the export</h2>
+            </div>
+            <button id="clear-filters" class="ghost-button" type="button">Clear filters</button>
+          </div>
+          <div class="control-grid">
+            <label class="control">
+              <span>Search title or URL</span>
+              <input id="search-input" type="search" placeholder="Find pages, sections, people…" />
+            </label>
+            <label class="control">
+              <span>Status</span>
+              <select id="status-filter"></select>
+            </label>
+            <label class="control">
+              <span>Content type</span>
+              <select id="type-filter"></select>
+            </label>
+            <label class="control">
+              <span>Author</span>
+              <select id="author-filter"></select>
+            </label>
+            <div class="control multi-control">
+              <span>Authored year</span>
+              <details id="year-filter" class="multi-select">
+                <summary id="year-filter-summary" class="multi-select-summary">All years</summary>
+                <div id="year-filter-menu" class="multi-select-menu"></div>
+              </details>
+            </div>
+            <div class="control multi-control">
+              <span>Updated year</span>
+              <details id="updated-year-filter" class="multi-select">
+                <summary id="updated-year-filter-summary" class="multi-select-summary">All update years</summary>
+                <div id="updated-year-filter-menu" class="multi-select-menu"></div>
+              </details>
+            </div>
+            <label class="control">
+              <span>URL mode</span>
+              <select id="url-filter">
+                <option value="all">All URLs</option>
+                <option value="custom">Clean path only</option>
+                <option value="node">Legacy /node only</option>
+              </select>
+            </label>
+          </div>
+          <div id="active-filters" class="active-filters"></div>
+        </section>
+
+        <section class="metric-grid" id="metric-grid"></section>
+
+        <section class="table-section">
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="section-label">Records</p>
+                <h2>Searchable page list</h2>
+              </div>
+              <div class="table-actions">
+                <button id="export-csv" class="ghost-button" type="button">Export filtered CSV</button>
+                <label class="table-control">
+                  <span>Sort by</span>
+                  <select id="sort-field">
+                    <option value="updatedDate">Updated date</option>
+                    <option value="authoredDate">Authored date</option>
+                    <option value="title">Title</option>
+                    <option value="author">Author</option>
+                  </select>
+                </label>
+                <button id="sort-direction" class="ghost-button" type="button">Descending</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Type</th>
+                    <th>Author</th>
+                    <th>Authored</th>
+                    <th>Updated</th>
+                    <th>Alias</th>
+                  </tr>
+                </thead>
+                <tbody id="records-body"></tbody>
+              </table>
+            </div>
+            <div class="table-footer">
+              <p id="table-summary"></p>
+            </div>
+          </article>
+        </section>
+
+        <section class="content-grid">
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="section-label">Timeline</p>
+                <h2>Authored by year</h2>
+              </div>
+            </div>
+            <div id="year-chart" class="year-chart"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="section-label">Publishing</p>
+                <h2>Status mix</h2>
+              </div>
+            </div>
+            <div id="status-chart" class="stacked-bar"></div>
+            <div id="status-legend" class="legend-list"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="section-label">Content Mix</p>
+                <h2>Types in the current slice</h2>
+              </div>
+            </div>
+            <div id="type-chart" class="bar-list"></div>
+          </article>
+
+          <article class="panel insight-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="section-label">Readout</p>
+                <h2>What stands out</h2>
+              </div>
+            </div>
+            <div id="insights" class="insights"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="section-label">Authors</p>
+                <h2>Most active contributors</h2>
+              </div>
+            </div>
+            <div id="author-chart" class="bar-list"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <template id="metric-card-template">
+      <article class="metric-card">
+        <p class="metric-label"></p>
+        <strong class="metric-value"></strong>
+        <p class="metric-detail"></p>
+      </article>
+    </template>
+
+    <script src="./app.js" type="module"></script>
+  </body>
+</html>
